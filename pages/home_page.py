@@ -78,6 +78,38 @@ class Homepage(BasePage):
     def is_carousel_present(self):
         return self.get_carousel_slides_count() > 0
 
+    def get_featured_product_details(self):
+        cards =self.page.locator(self._product_layout)
+        products = []
+        for i in range(cards.count()):
+            card =cards.nth(1)
+
+            name = card.locator(self._macbook).first
+            price = card.locator(self._pc_price).first
+
+            if name.count() and price.count():
+                products.append({
+                    "name": name.inner_text().strip(),
+                    "price": price.inner_text().strip()
+                })
+
+            return products
+
+    def add_featured_product_to_wishlist(self, index: int = 0):
+        buttons = self.page.locator(self._wishlist_buttons)
+
+        if buttons.count() == 0:
+            raise AssertionError("No wishlist buttons found")
+
+        if index < 0 or index >= buttons.count():
+            raise IndexError("Product index is out of range")
+
+        buttons.nth(index).click()
+
+        alert = self.page.locator(self._alert).first
+        alert.wait_for(state="visible")
+
+        return alert
 
 
 
