@@ -20,6 +20,10 @@ class Homepage(BasePage):
     product_layout = ".product-layout"
     _product_price = ".product-thumb .price"
     _swiper = ".swiper-wrapper .swiper-slide"
+    _pc_price = ".price"
+    _macbook = ".caption h4 a"
+    _wishlist_buttons = ".product-layout .product-thumb button[data-original-title='Add to Wish List']"
+    _alert = ".alert"
 
     def click_my_account(self):
         self.click(self._click_acc)
