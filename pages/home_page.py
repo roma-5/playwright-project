@@ -17,7 +17,7 @@ class Homepage(BasePage):
     _scroll_bar = "window.scrollTo(0, document.body.scrollHeight)"
     _dropdown_menu = "ul.dropdown-menu li a"
     _account_menu = "a[title='My Account']"
-    product_layout = ".product-layout"
+    _product_layout = ".product-layout"
     _product_price = ".product-thumb .price"
     _swiper = ".swiper-wrapper .swiper-slide"
     _pc_price = ".price"
