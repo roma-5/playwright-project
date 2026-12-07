@@ -4,7 +4,7 @@ on:
   workflow_dispatch:          # manual trigger only
 
 permissions:
-  contents: write  # מאפשר push ל-gh-pages
+  contents: write 
 
 jobs:
   merge_test:
