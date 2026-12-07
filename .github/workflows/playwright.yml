@@ -1,76 +1,94 @@
 name: Tutorial Ninja Playwright
 
 on:
-  workflow_dispatch:          # manual trigger only
+  workflow_dispatch:
 
 permissions:
-  contents: write  
+  contents: write
 
 jobs:
   merge_test:
     name: Run pytest & publish Allure
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0   # browsers + xvfb pre‑installed
+    runs-on: windows-latest
+    timeout-minutes: 20
 
     steps:
-      # 1 Check out code
+
+      # 1. Checkout code
       - uses: actions/checkout@v4
 
-      # 2 Set up Python
-      - uses: actions/setup-python@v5
+      # 2. Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.13"
 
-      # 3 Create venv & install deps with pip
+      # 3. Set up Java for Allure
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # 4. Install dependencies
       - name: Install dependencies
-        shell: bash
+        shell: pwsh
         run: |
           python -m venv .venv
-          source .venv/bin/activate
-          pip install --upgrade pip
+          .\.venv\Scripts\Activate.ps1
+
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 4 Run pytest under xvfb, save Allure results
-  # xvfb-run pytest -m devRun --alluredir=allure-results
-      - name: Test with pytest
-        shell: bash
-        run: |
-          source .venv/bin/activate
-          xvfb-run pytest --alluredir=allure-results
+          python -m playwright install chromium
 
-      # 5 Write build/git metadata into Allure
+          npm install -g allure-commandline
+
+      # 5. Run pytest
+      - name: Test with pytest
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path allure-results
+
+          .\.venv\Scripts\Activate.ps1
+
+          pytest --alluredir=allure-results
+
+      # 6. Add metadata to Allure
       - name: Add metadata to Allure
         if: always()
-        working-directory: allure-results
+        shell: pwsh
         run: |
-          {
-            echo BUILD_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            echo GIT_BRANCH=${{ github.head_ref || github.ref_name }}
-            echo GIT_COMMIT_ID=${{ github.sha }}
-            echo GIT_COMMIT_MESSAGE=$(git show -s --format=%s HEAD)
-            echo GIT_COMMIT_AUTHOR_NAME=$(git show -s --format='%ae' HEAD)
-            echo GIT_COMMIT_TIME=$(git show -s --format=%ci HEAD)
-            echo CHROME_VERSION=$(google-chrome --product-version)
-          } >> environment.properties
+          New-Item -ItemType Directory -Force -Path allure-results
 
-      # 6 Generate static Allure report
+          $buildUrl = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          $branch = "${{ github.head_ref || github.ref_name }}"
+          $commit = "${{ github.sha }}"
+          $message = git show -s --format=%s HEAD
+          $author = git show -s --format='%ae' HEAD
+          $commitTime = git show -s --format=%ci HEAD
+
+          @(
+            "BUILD_URL=$buildUrl"
+            "GIT_BRANCH=$branch"
+            "GIT_COMMIT_ID=$commit"
+            "GIT_COMMIT_MESSAGE=$message"
+            "GIT_COMMIT_AUTHOR_NAME=$author"
+            "GIT_COMMIT_TIME=$commitTime"
+            "OS=Windows"
+          ) | Out-File -FilePath allure-results/environment.properties -Encoding utf8
+
+      # 7. Generate Allure report
       - name: Generate Allure report
-        uses: simple-elf/allure-report-action@master
         if: always()
-        with:
-          allure_results: allure-results
-          allure_report:  allure-report
-          gh_pages:       gh-pages
-          allure_history: allure-history
+        shell: pwsh
+        run: |
+          allure generate allure-results --clean -o allure-report
 
-      # 7 Publish Allure history to GitHub Pages
+      # 8. Deploy report to GitHub Pages
       - name: Deploy report to GitHub Pages
-        if: always()
+        if: always() && hashFiles('allure-report/index.html') != ''
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir:  allure-history
-
+          publish_dir: allure-report
