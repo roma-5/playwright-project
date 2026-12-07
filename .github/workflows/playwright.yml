@@ -1,10 +1,10 @@
 name: Tutorial Ninja Playwright
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:          # manual trigger only
 
 permissions:
-  contents: write
+  contents: write  
 
 jobs:
   merge_test:
@@ -12,62 +12,65 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    steps:
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0   # browsers + xvfb pre‑installed
 
-      # 1. Checkout code
+    steps:
+      # 1 Check out code
       - uses: actions/checkout@v4
 
-      # 2. Set up Python
+      # 2 Set up Python
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: "3.13"
 
-      # 3. Install dependencies
+      # 3 Create venv & install deps with pip
       - name: Install dependencies
+        shell: bash
         run: |
           python -m venv .venv
           source .venv/bin/activate
           pip install --upgrade pip
           pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
-          sudo apt-get install -y xvfb
 
-      # 4. Run pytest
+      # 4 Run pytest under xvfb, save Allure results
+  # xvfb-run pytest -m devRun --alluredir=allure-results
       - name: Test with pytest
+        shell: bash
         run: |
-          mkdir -p allure-results
           source .venv/bin/activate
           xvfb-run pytest --alluredir=allure-results
 
-      # 5. Add metadata to Allure
+      # 5 Write build/git metadata into Allure
       - name: Add metadata to Allure
         if: always()
+        working-directory: allure-results
         run: |
-          mkdir -p allure-results
-
           {
-            echo "BUILD_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            echo "GIT_BRANCH=${{ github.head_ref || github.ref_name }}"
-            echo "GIT_COMMIT_ID=${{ github.sha }}"
-            echo "GIT_COMMIT_MESSAGE=$(git show -s --format=%s HEAD)"
-            echo "GIT_COMMIT_AUTHOR_NAME=$(git show -s --format='%ae' HEAD)"
-            echo "GIT_COMMIT_TIME=$(git show -s --format=%ci HEAD)"
-          } >> allure-results/environment.properties
+            echo BUILD_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            echo GIT_BRANCH=${{ github.head_ref || github.ref_name }}
+            echo GIT_COMMIT_ID=${{ github.sha }}
+            echo GIT_COMMIT_MESSAGE=$(git show -s --format=%s HEAD)
+            echo GIT_COMMIT_AUTHOR_NAME=$(git show -s --format='%ae' HEAD)
+            echo GIT_COMMIT_TIME=$(git show -s --format=%ci HEAD)
+            echo CHROME_VERSION=$(google-chrome --product-version)
+          } >> environment.properties
 
-      # 6. Generate Allure report
+      # 6 Generate static Allure report
       - name: Generate Allure report
         uses: simple-elf/allure-report-action@master
         if: always()
         with:
           allure_results: allure-results
-          allure_report: allure-report
-          gh_pages: gh-pages
+          allure_report:  allure-report
+          gh_pages:       gh-pages
           allure_history: allure-history
 
-      # 7. Deploy report to GitHub Pages
+      # 7 Publish Allure history to GitHub Pages
       - name: Deploy report to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: allure-history
+          publish_dir:  allure-history
+
