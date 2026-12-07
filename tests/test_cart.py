@@ -68,3 +68,41 @@ class TestCart(BaseTest):
             self.products_page.add_first_product_to_cart()
         with allure.step("Verify success alert"):
             assert self.home_page.alert_success()
+
+
+
+    @allure.title("Update cart product quantity")
+    @allure.description("Verify that product quantity can be updated in shopping cart")
+    @allure.severity(allure.severity_level.CRITICAL)
+    
+    def test_update_cart_quantity(self):
+        with allure.step("Search for Mac product"):
+            self.home_page.search_product("Mac")
+        with allure.step("Add first product to cart"):
+            self.products_page.add_first_product_to_cart()
+        with allure.step("Open shopping cart"):
+            self.cart_page.open_cart()
+        with allure.step("Navigate to shopping cart page"):
+            self.cart_page.view_cart()
+        with allure.step("Update product quantity to 2"):
+            self.cart_page.update_product_quantity(2)
+        with allure.step("Verify product quantity is 2"):
+            assert self.cart_page.get_quantity() == "2"
+
+    @allure.title("Apply invalid coupon code")
+    @allure.description("Verify notification appears after submitting an invalid coupon")
+    @allure.severity(allure.severity_level.NORMAL)
+    
+    def test_apply_coupon_feedback(self):
+        with allure.step("Search for Mac product"):
+            self.home_page.search_product("Mac")
+        with allure.step("Add first product to cart"):
+            self.products_page.add_first_product_to_cart()
+        with allure.step("Open shopping cart"):
+            self.cart_page.open_cart()
+        with allure.step("Navigate to shopping cart page"):
+            self.cart_page.view_cart()
+        with allure.step("Apply invalid coupon code"):
+            message = self.cart_page.apply_coupon("INVALID-COUPON")
+        with allure.step("Verify coupon notification"):
+            assert message
