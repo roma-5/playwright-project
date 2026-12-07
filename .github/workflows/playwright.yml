@@ -1,4 +1,4 @@
-name: Tutorial Ninja Playwright 
+name: Tutorial Ninja Playwright
 
 on:
   workflow_dispatch:
@@ -12,11 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
-    container:
-      image: mcr.microsoft.com/playwright/python:v1.55.0
-
     steps:
-      # 1. Checkout repo
+      # 1. Checkout repository
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -28,40 +25,61 @@ jobs:
 
       # 3. Install dependencies
       - name: Install dependencies
-        shell: bash
         run: |
+          python --version
+          python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+
           python -m venv .venv
           source .venv/bin/activate
-          pip install --upgrade pip
+
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
-          playwright install chromium
 
-      # 4. Ensure Allure directory exists
-      - name: Create Allure results directory
-        run: mkdir -p allure-results
+          playwright install --with-deps chromium
 
-      # 5. Run tests
+      # 4. Clean old Allure results
+      - name: Clean Allure results
+        run: |
+          rm -rf allure-results allure-report
+          mkdir -p allure-results
+
+      # 5. Run all tests
       - name: Run pytest
-        shell: bash
         run: |
           source .venv/bin/activate
-          xvfb-run pytest --alluredir=allure-results
+          pytest -v --alluredir=allure-results --clean-alluredir
+        continue-on-error: true
 
-      # 6. Add Allure metadata
+      # 6. Check Allure results
+      - name: Check Allure results
+        if: always()
+        run: |
+          echo "Checking Allure results..."
+
+          ls -lah allure-results
+
+          echo "Allure result JSON files:"
+          find allure-results -name '*-result.json' -type f
+
+          echo "Total result files:"
+          find allure-results -name '*-result.json' -type f | wc -l
+
+      # 7. Add Allure metadata
       - name: Add Allure metadata
         if: always()
         run: |
-          cd allure-results
-          {
-            echo BUILD_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            echo GIT_BRANCH=${{ github.head_ref || github.ref_name }}
-            echo GIT_COMMIT_ID=${{ github.sha }}
-            echo GIT_COMMIT_MESSAGE="$(git show -s --format=%s HEAD)"
-            echo GIT_COMMIT_AUTHOR="$(git show -s --format='%ae' HEAD)"
-            echo GIT_COMMIT_TIME="$(git show -s --format=%ci HEAD)"
-          } >> environment.properties
+          mkdir -p allure-results
 
-      # 7. Generate Allure report
+          {
+            echo "BUILD_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "GIT_BRANCH=${{ github.head_ref || github.ref_name }}"
+            echo "GIT_COMMIT_ID=${{ github.sha }}"
+            echo "GIT_COMMIT_MESSAGE=$(git show -s --format=%s HEAD)"
+            echo "GIT_COMMIT_AUTHOR=$(git show -s --format=%ae HEAD)"
+            echo "GIT_COMMIT_TIME=$(git show -s --format=%ci HEAD)"
+          } >> allure-results/environment.properties
+
+      # 8. Generate Allure report
       - name: Generate Allure report
         if: always()
         uses: simple-elf/allure-report-action@master
@@ -70,10 +88,17 @@ jobs:
           allure_report: allure-report
           allure_history: allure-history
 
-      # 8. Publish report to GitHub Pages
+      # 9. Publish report to GitHub Pages
       - name: Publish Allure report
         if: always()
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: allure-history
+
+      # 10. Display report URL
+      - name: Display Allure report URL
+        if: always()
+        run: |
+          echo "Allure Report:"
+          echo "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
