@@ -63,7 +63,7 @@ class Homepage(BasePage):
         return option_texts
 
     def get_featured_products_count(self):
-        return self.page.locator(self.product_layout).count()
+        return self.page.locator(self._product_layout).count()
 
     def get_featured_product_prices(self) -> list[str]:
         price_elements = self.page.locator(self._product_price)
