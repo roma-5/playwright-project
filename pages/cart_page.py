@@ -15,7 +15,7 @@ class Cart(BasePage):
     _cart_visible = "#cart-total"
     _view_cart = "#cart > ul > li:nth-child(2) > div > p > a:nth-child(1) > strong"
     _txt_center = "#cart > ul > li > p"
-     _quantity_inputs = "input[name^='quantity']"
+    _quantity_inputs = "input[name^='quantity']"
     _update_buttons = "button[data-original-title='Update']"
     _coupon_input = "#input-coupon"
     _coupon_button = "#button-coupon"
