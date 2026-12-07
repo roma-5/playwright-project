@@ -83,3 +83,30 @@ class TestHome(BaseTest):
         with allure.step("Check if homepage carousel has slides"):
             result = self.home_page.is_carousel_present()
             assert result is True
+
+
+
+    def test_featured_product_details(self):
+        with allure.step("Get featured products details"):
+             products = self.home_page.get_featured_product_details()
+        with allure.step("Verify featured products exist"):
+
+             assert len(products) > 0
+        with allure.step("Verify product names and prices are not empty"):
+
+             assert all(
+                        product["name"] and product["price"]
+                        for product in products
+             )
+
+    @allure.title("Add featured product to wishlist")
+    @allure.description("Verify that a featured product can be added to wishlist")
+    @allure.severity(allure.severity_level.NORMAL)
+    
+    def test_add_featured_product_to_wishlist(self):
+        with allure.step("Add first featured product to wishlist"):
+            alert = self.home_page.add_featured_product_to_wishlist()
+        with allure.step("Wait for success notification"):
+            alert.wait_for(state="visible")
+        with allure.step("Verify notification message"):
+            assert alert.inner_text().strip()
