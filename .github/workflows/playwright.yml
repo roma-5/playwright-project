@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      # 3. Set up Java for Allure
+      # 3. Set up Java
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -54,7 +54,7 @@ jobs:
 
           pytest --alluredir=allure-results
 
-      # 6. Add metadata to Allure
+      # 6. Add metadata
       - name: Add metadata to Allure
         if: always()
         shell: pwsh
@@ -65,7 +65,7 @@ jobs:
           $branch = "${{ github.head_ref || github.ref_name }}"
           $commit = "${{ github.sha }}"
           $message = git show -s --format=%s HEAD
-          $author = git show -s --format='%ae' HEAD
+          $author = git show -s --format=%ae HEAD
           $commitTime = git show -s --format=%ci HEAD
 
           @(
@@ -76,7 +76,7 @@ jobs:
             "GIT_COMMIT_AUTHOR_NAME=$author"
             "GIT_COMMIT_TIME=$commitTime"
             "OS=Windows"
-          ) | Out-File -FilePath allure-results/environment.properties -Encoding utf8
+          ) | Out-File allure-results/environment.properties -Encoding utf8
 
       # 7. Generate Allure report
       - name: Generate Allure report
@@ -85,7 +85,7 @@ jobs:
         run: |
           allure generate allure-results --clean -o allure-report
 
-      # 8. Deploy report to GitHub Pages
+      # 8. Deploy to GitHub Pages
       - name: Deploy report to GitHub Pages
         if: always() && hashFiles('allure-report/index.html') != ''
         uses: peaceiris/actions-gh-pages@v4
