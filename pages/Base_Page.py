@@ -30,6 +30,22 @@ class BasePage:
     def inner_text(self,locator):
         return self.page.inner_text(locator)
 
+    def wait_for_visible(self, locator):
+        self.page.locator(locator).wait_for(state="visible")
+
+    def wait_for_hidden(self, locator):
+        self.page.locator(locator).wait_for(state="hidden")
+
+    def wait_for_attached(self, locator):
+        self.page.locator(locator).wait_for(state="attached")
+
+    def is_enabled(self, locator: str):
+        return self.page.locator(locator).is_enabled()
+
+    def is_checked(self, locator: str):
+        return self.page.locator(locator).is_checked()
+
+
     def wait_for_selector(self,locator):
         return self.page.wait_for_selector(locator)
 
