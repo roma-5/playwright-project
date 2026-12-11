@@ -39,10 +39,10 @@ class BasePage:
     def wait_for_attached(self, locator):
         self.page.locator(locator).wait_for(state="attached")
 
-    def is_enabled(self, locator: str):
+    def is_enabled(self, locator):
         return self.page.locator(locator).is_enabled()
 
-    def is_checked(self, locator: str):
+    def is_checked(self, locator):
         return self.page.locator(locator).is_checked()
 
 
