@@ -40,7 +40,7 @@ class TestCart(BaseTest):
         with allure.step("Open cart"):
             self.cart_page.open_cart()
         with allure.step("Verify title"):
-            expect(self.cart_page.page).to_have_text("Shopping Cart")
+            expect(self.cart_page.page).to_have_title("Shopping Cart")
 
 
     @allure.title("Remove product from cart")
