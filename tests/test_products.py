@@ -38,7 +38,7 @@ class TestProducts(BaseTest):
         with allure.step("search for product"):
             self.home_page.search_product("mac")
         with allure.step("select the product"):
-            self.products_page.select_first_product()
+            self.products_page.add_first_product_to_cart()
         with allure.step("verify content in product page"):
             assert self.products_page.content_visible()
 
