@@ -17,7 +17,10 @@ class BasePage:
     def fill(self, locator, text):
         self.page.locator(locator).highlight()
         self.page.fill(locator, text)
-
+        
+    def get_by_role(self,role,name):
+        return self.page.get_by_role(role, name=name)
+        
     def get_text(self, locator):
         self.page.locator(locator).highlight()
         return self.page.text_content(locator)
