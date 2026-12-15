@@ -1,5 +1,6 @@
 import allure
 import pytest
+from playwright.sync_api import expcet
 
 
 from tests.Base_Test import BaseTest
@@ -16,7 +17,8 @@ class TestLogin(BaseTest):
         with allure.step("open login page"):
             self.login_page.open_login()
         with allure.step("verify login page in title"):
-            assert "Account Login" in self.login_page.page.title()
+            expect(self.login_page.page).to_have_title("Account Login")
+
 
     @allure.title("Invalid login attempt")
     @allure.description("Verify error message for invalid login credentials")
