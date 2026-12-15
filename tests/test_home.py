@@ -1,6 +1,6 @@
 import allure
 import pytest
-
+from playwright.sync_api import expect
 
 from tests.Base_Test import BaseTest
 
@@ -15,9 +15,9 @@ class TestHome(BaseTest):
 
     def test_home_title(self):
         with allure.step("Get home page title"):
-            title= self.home_page.page.title()
+            Home= self.home_page.page
         with allure.step("Verify title"):
-            assert "Your Store" in title
+            expect(Home).to_have_title("Your Store")
 
     @allure.title("Verify logo visibility")
     @allure.description("Verify that the site logo is visible on home page")
