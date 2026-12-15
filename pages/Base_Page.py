@@ -4,10 +4,15 @@ from playwright.sync_api import Page
 class BasePage:
     def __init__(self, page: Page):
         self.page = page
+        
+    def click(self, locator, index=None):
+    self.page.locator(locator).highlight()
+        #self.page.click(locator)
+        element= self.page.locator(locator)
+        if index is not None:
+            element = element.nth(index)
 
-    def click(self, locator):
-        self.page.locator(locator).highlight()
-        self.page.click(locator)
+        element.click()
 
     def fill(self, locator, text):
         self.page.locator(locator).highlight()
