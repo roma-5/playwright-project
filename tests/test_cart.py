@@ -1,5 +1,7 @@
 import allure
 import pytest
+from playwright.sync_api import expect
+
 
 
 from tests.Base_Test import BaseTest
@@ -38,7 +40,8 @@ class TestCart(BaseTest):
         with allure.step("Open cart"):
             self.cart_page.open_cart()
         with allure.step("Verify title"):
-            assert "Shopping Cart" in self.cart_page.page.title()
+            expect(self.cart_page.page).to_have_text("Shopping Cart")
+
 
     @allure.title("Remove product from cart")
     @allure.description("Verify product can be removed from cart")
