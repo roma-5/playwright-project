@@ -1,5 +1,6 @@
 import allure
 import pytest
+from playwright.sync_api import expect 
 
 
 from tests.Base_Test import BaseTest
@@ -17,7 +18,7 @@ class TestProducts(BaseTest):
         with allure.step("search for product"):
             self.home_page.search_product("Mac")
         with allure.step("verify product mac in page title"):
-            assert "Mac" in self.products_page.page.title()
+            expect(self.products_page.page).to_have_title("Search - Mac")
 
     @allure.title("product result in product page")
     @allure.description("Verify product is displayed for valid search")
